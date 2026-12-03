@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Besøg Hasnæs</title>
+<meta name="description" content="Digital gæsteguide til besøgende i Hasnæs – natur, strand og praktisk information.">
+<meta name="theme-color" content="#1B4B5A">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<style>
+  :root{
+    --color-sea:#1B4B5A;
+    --color-sea-deep:#123640;
+    --color-dune:#4A6741;
+    --color-dune-light:#7A9B6E;
+    --color-sand:#E8DCC8;
+    --color-sand-light:#F5EFE3;
+    --color-paper:#FAF8F4;
+    --color-ink:#26301F;
+    --color-ink-soft:#4B5644;
+    --color-amber:#C97B4A;
+    --color-amber-deep:#A8623A;
+    --radius-lg:20px;
+    --radius-md:14px;
+    --radius-sm:10px;
+    --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --shadow-1: 0 2px 10px rgba(18,54,64,0.08);
+    --shadow-2: 0 8px 24px rgba(18,54,64,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--font-body);
+    background:var(--color-paper);
+    color:var(--color-ink);
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:78px;
+  }
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* ---------- Header ---------- */
+  header.app-header{
+    position:sticky; top:0; z-index:50;
+    background:var(--color-paper);
+    border-bottom:1px solid rgba(18,54,64,0.08);
+    padding:10px 16px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:8px;
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:1.05rem;
+    color:var(--color-sea-deep);
+    cursor:pointer;
+    background:none; border:none; padding:0;
+  }
+  .brand svg{flex:0 0 auto;}
+  .lang-row{display:flex; gap:4px; overflow-x:auto; scrollbar-width:none;}
+  .lang-row::-webkit-scrollbar{display:none;}
+  .lang-btn{
+    border:1px solid rgba(18,54,64,0.12);
+    background:var(--color-sand-light);
+    border-radius:999px;
+    padding:5px 9px;
+    font-size:0.95rem;
+    line-height:1;
+    white-space:nowrap;
+  }
+  .lang-btn.active{
+    background:var(--color-sea-deep);
+    border-color:var(--color-sea-deep);
+    color:var(--color-paper);
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    padding:34px 20px 40px;
+    background:linear-gradient(180deg,#123640 0%, #1B4B5A 55%, #4A6741 100%);
+    color:var(--color-paper);
+    overflow:hidden;
+  }
+  .hero-sun{
+    position:absolute; right:24px; top:20px; width:64px; height:64px;
+    border-radius:50%; background:radial-gradient(circle at 35% 30%, #E3A776, var(--color-amber));
+    opacity:0.9;
+  }
+  .hero-waves{position:absolute; left:0; right:0; bottom:0; height:38px; overflow:hidden;}
+  .hero h1{
+    font-family:var(--font-display);
+    font-size:2rem;
+    margin:6px 0 4px;
+    position:relative;
+  }
+  .hero p.subtitle{
+    margin:0; font-size:1.02rem; opacity:0.92; position:relative; max-width:32ch;
+  }
+  .footprint-trail{
+    display:flex; gap:14px; margin-top:18px; position:relative;
+  }
+  .footprint-trail svg{opacity:0.55;}
+
+  /* ---------- Traffic banner ---------- */
+  .traffic-banner{
+    margin:-22px 16px 0;
+    position:relative;
+    background:var(--color-amber);
+    color:#fff;
+    border-radius:var(--radius-lg);
+    padding:16px 18px;
+    box-shadow:var(--shadow-2);
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .traffic-speed{
+    font-family:var(--font-display);
+    font-size:1.7rem;
+    font-weight:700;
+    line-height:1;
+    white-space:nowrap;
+    border-right:1px solid rgba(255,255,255,0.4);
+    padding-right:14px;
+  }
+  .traffic-speed small{display:block; font-family:var(--font-body); font-weight:600; font-size:0.62rem; letter-spacing:0.06em; text-transform:uppercase; opacity:0.9; margin-top:2px;}
+  .traffic-text{font-size:0.92rem; line-height:1.35;}
+
+  /* ---------- Sections / pages ---------- */
+  main{padding:22px 16px 10px; max-width:640px; margin:0 auto;}
+  .page{display:none;}
+  .page.active{display:block; animation:fadein .25s ease;}
+  @keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+  .section-heading{
+    font-family:var(--font-display);
+    font-size:1.45rem;
+    color:var(--color-sea-deep);
+    margin:0 0 6px;
+  }
+  .section-sub{color:var(--color-ink-soft); margin:0 0 18px; font-size:0.95rem;}
+  .back-link{
+    display:inline-flex; align-items:center; gap:6px;
+    color:var(--color-sea-deep);
+    font-size:0.88rem; font-weight:600;
+    background:none; border:none; padding:0; margin-bottom:14px;
+  }
+
+  /* Grid of shortcuts on home */
+  .shortcut-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:22px;
+  }
+  .shortcut{
+    background:var(--color-sand-light);
+    border:1px solid rgba(18,54,64,0.06);
+    border-radius:var(--radius-md);
+    padding:14px 8px 12px;
+    text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    font-size:0.78rem; font-weight:600; color:var(--color-ink);
+  }
+  .shortcut svg{width:26px; height:26px;}
+  .shortcut:active{background:var(--color-sand);}
+
+  /* Card (hub pages) */
+  .card{
+    display:flex; align-items:center; gap:14px;
+    background:#fff;
+    border:1px solid rgba(18,54,64,0.08);
+    border-radius:var(--radius-md);
+    padding:14px;
+    margin-bottom:10px;
+    box-shadow:var(--shadow-1);
+    text-align:left;
+    width:100%;
+  }
+  .card .icon-wrap{
+    width:42px; height:42px; border-radius:12px;
+    background:var(--color-sand-light);
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+  }
+  .card .icon-wrap svg{width:22px; height:22px; color:var(--color-dune);}
+  .card-title{font-weight:700; font-size:0.98rem; margin:0 0 2px;}
+  .card-desc{font-size:0.84rem; color:var(--color-ink-soft); margin:0;}
+
+  /* Content blocks */
+  .lead{font-size:1.02rem; line-height:1.5; margin:0 0 16px;}
+  .tagline{
+    font-family:var(--font-display); font-style:italic;
+    color:var(--color-dune); font-size:1.1rem; margin:18px 0;
+    padding-left:14px; border-left:3px solid var(--color-dune-light);
+  }
+  .info-list{list-style:none; padding:0; margin:0 0 18px;}
+  .info-list li{
+    display:flex; gap:10px; padding:10px 0; border-bottom:1px solid rgba(18,54,64,0.08);
+    font-size:0.94rem; line-height:1.4;
+  }
+  .info-list li .dot{
+    width:6px; height:6px; border-radius:50%; background:var(--color-amber);
+    margin-top:8px; flex:0 0 auto;
+  }
+  .wave-divider{height:22px; margin:22px 0; opacity:0.5;}
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    background:var(--color-sea-deep); color:#fff;
+    border:none; border-radius:999px;
+    padding:12px 20px; font-weight:600; font-size:0.92rem;
+    text-decoration:none; width:100%; margin-bottom:10px;
+  }
+  .btn.secondary{background:var(--color-dune);}
+  .btn.outline{background:transparent; color:var(--color-sea-deep); border:1.5px solid var(--color-sea-deep);}
+  .btn-row{display:flex; gap:10px; flex-wrap:wrap;}
+  .btn-row .btn{width:auto; flex:1;}
+
+  .emergency-box{
+    background:var(--color-amber-deep); color:#fff; border-radius:var(--radius-lg);
+    padding:22px; text-align:center; margin-bottom:18px;
+  }
+  .emergency-box .num{font-family:var(--font-display); font-size:3rem; font-weight:700; line-height:1;}
+  .emergency-box .label{font-size:0.82rem; text-transform:uppercase; letter-spacing:0.06em; opacity:0.9; margin-bottom:4px;}
+
+  .placeholder-note{
+    font-size:0.82rem; color:var(--color-ink-soft); background:var(--color-sand-light);
+    border-radius:var(--radius-sm); padding:10px 12px; margin:10px 0;
+  }
+  .walk-card{
+    background:#fff; border:1px solid rgba(18,54,64,0.08); border-radius:var(--radius-md);
+    padding:14px; margin-bottom:12px; box-shadow:var(--shadow-1);
+  }
+  .walk-card h3{margin:0 0 6px; font-family:var(--font-display); font-size:1.1rem; color:var(--color-sea-deep);}
+  .walk-meta{display:flex; gap:14px; font-size:0.82rem; color:var(--color-ink-soft); flex-wrap:wrap;}
+
+  footer.app-footer{
+    text-align:center; font-size:0.72rem; color:var(--color-ink-soft);
+    padding:26px 16px 8px;
+  }
+
+  /* ---------- Bottom nav ---------- */
+  nav.bottom-nav{
+    position:fixed; left:0; right:0; bottom:0; z-index:60;
+    background:var(--color-paper);
+    border-top:1px solid rgba(18,54,64,0.1);
+    display:flex;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+  }
+  nav.bottom-nav button{
+    flex:1; background:none; border:none; display:flex; flex-direction:column;
+    align-items:center; gap:3px; padding:6px 2px; font-size:0.66rem; font-weight:600;
+    color:var(--color-ink-soft);
+  }
+  nav.bottom-nav button svg{width:22px; height:22px;}
+  nav.bottom-nav button.active{color:var(--color-sea-deep);}
+
+  @media (min-width:640px){
+    .shortcut-grid{grid-template-columns:repeat(4,1fr);}
+  }
+
+/* V2 – coastal editorial design */
+:root{--color-amber:#9a7037;--color-amber-deep:#923b32;--color-paper:#faf8f3;--color-sea-deep:#153e43;--gold:#c7a568;}
+body{padding-bottom:calc(88px + env(safe-area-inset-bottom));overflow-x:hidden;}
+header.app-header{flex-wrap:wrap;justify-content:center;padding:12px 16px;gap:10px;}
+.brand{font-size:1.25rem;}.lang-row{justify-content:center;flex-wrap:wrap;overflow:visible;gap:6px;}.lang-btn{min-height:36px;padding:7px 10px;font-size:.82rem;}.lang-btn.active{border-color:var(--gold);}
+main{max-width:980px;padding:18px 16px 10px;}
+.hero{min-height:220px;border-radius:26px 26px 12px 12px;padding:42px 24px 62px;background:linear-gradient(155deg,#153e43,#28636b 65%,#638174);isolation:isolate;}
+.hero h1{font-size:clamp(2rem,6vw,3.5rem);color:#f5dfb1;letter-spacing:-.025em;}.hero .subtitle{max-width:40ch;}.hero-sun,.footprint-trail{display:none;}
+.hero-waves{height:55px;bottom:-1px;}.hero-waves svg{width:100%;height:100%;display:block;}
+.traffic-banner{margin:-15px 12px 0;background:#f0e5d1;color:#3d3426;border:1px solid #d5bd8d;box-shadow:0 5px 16px #153e4310;}.traffic-speed{color:#785321;border-color:#c7a568;}
+.shortcut-grid{gap:9px;margin-top:18px;}.shortcut{background:transparent;border:1px solid #ded9cc;border-radius:16px;min-height:84px;padding:12px 5px;font-size:.83rem;overflow-wrap:anywhere;}.shortcut svg{stroke:var(--color-sea-deep);stroke-linecap:round;stroke-linejoin:round;}.shortcut:focus-visible,.card:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #a87b38;outline-offset:3px;}
+.section-heading{font-size:clamp(1.7rem,4vw,2.4rem);padding-bottom:12px;border-bottom:1px solid #d5bd8d;}.card,.walk-card{box-shadow:none;border-color:#ded9cc;}.card .icon-wrap{background:#eee9dd;}.emergency-box{background:#923b32;}.emergency-box a{display:block;color:white;text-decoration:none;}.bottom-nav button.active{color:#785321!important;}.bottom-nav button.active svg{stroke-width:2.4;}.bottom-nav button{min-height:48px;}.bottom-nav{box-shadow:0 -4px 20px #153e430b;}
+@media(min-width:640px){header.app-header{justify-content:space-between;padding-inline:max(20px,calc((100vw - 948px)/2));}.hero{min-height:280px;}.shortcut-grid{grid-template-columns:repeat(4,1fr);}.page:not([data-page="home"]){max-width:760px;margin:auto;}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;}}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <button class="brand" onclick="goTo('home')" aria-label="Forside">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="13" fill="#1B4B5A"/><path d="M4 16c2-3 4-3 6 0s4 3 6 0 4-3 6 0" stroke="#FAF8F4" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+    <span data-i18n="appName">Besøg Hasnæs</span>
+  </button>
+  <div class="lang-row" id="langRow"></div>
+</header>
+
+<main id="mainContent">
+
+  <!-- ===================== HOME ===================== -->
+  <section class="page active" data-page="home">
+    <div class="hero">
+      <div class="hero-waves" aria-hidden="true"><svg viewBox="0 0 1000 60" preserveAspectRatio="none"><path d="M0 26 Q250 0 500 26 T1000 26" fill="none" stroke="#c7a568" stroke-width="2"/><path d="M0 38 Q250 12 500 38 T1000 38 V60 H0Z" fill="#faf8f3"/></svg></div>
+      <h1 data-i18n="heroTitle">Besøg Hasnæs</h1>
+      <p class="subtitle" data-i18n="heroSubtitle">Natur, strand og praktisk information</p>
+      <div class="footprint-trail" aria-hidden="true">
+        <svg width="18" height="26" viewBox="0 0 18 26" fill="#FAF8F4"><ellipse cx="9" cy="8" rx="6" ry="8"/></svg>
+        <svg width="18" height="26" viewBox="0 0 18 26" fill="#FAF8F4" style="margin-top:14px"><ellipse cx="9" cy="8" rx="6" ry="8"/></svg>
+        <svg width="18" height="26" viewBox="0 0 18 26" fill="#FAF8F4"><ellipse cx="9" cy="8" rx="6" ry="8"/></svg>
+        <svg width="18" height="26" viewBox="0 0 18 26" fill="#FAF8F4" style="margin-top:14px"><ellipse cx="9" cy="8" rx="6" ry="8"/></svg>
+      </div>
+    </div>
+
+    <div class="traffic-banner">
+      <div class="traffic-speed">15<small data-i18n="speedUnit">km/t</small></div>
+      <div class="traffic-text" data-i18n="trafficShort">Kør langsomt – private grusveje med gående, cyklister og dyr.</div>
+    </div>
+
+    <div class="shortcut-grid">
+      <button class="shortcut" onclick="goTo('map')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1B4B5A" stroke-width="1.6"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14" stroke-linecap="round"/></svg>
+        <span data-i18n="scMap">Kort</span>
+      </button>
+      <button class="shortcut" onclick="goTo('beach')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1B4B5A" stroke-width="1.6"><circle cx="17" cy="7" r="3"/><path d="M2 18c3-2 5-2 8 0s5 2 8 0M2 21c3-2 5-2 8 0s5 2 8 0" stroke-linecap="round"/></svg>
+        <span data-i18n="scBeach">Strand</span>
+      </button>
+      <button class="shortcut" onclick="goTo('nature')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1B4B5A" stroke-width="1.6"><path d="M12 2C8 7 4 10 4 14a8 8 0 0016 0c0-4-4-7-8-12z"/></svg>
+        <span data-i18n="scNature">Natur</span>
+      </button>
+      <button class="shortcut" onclick="goTo('walks')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1B4B5A" stroke-width="1.6"><path d="M13 4a2 2 0 100 4 2 2 0 000-4zM6 21l3-7 2 2 2-4 3 9M9 12l2-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="scWalks">Gåture</span>
+      </button>
+      <button class="shortcut" onclick="goTo('cycling')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1B4B5A" stroke-width="1.6"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-9h4l3 6M10 8h3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="scCycling">Cykling</span>
+      </button>
+      <button class="shortcut" onclick="goTo('parking')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1B4B5A" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17V7h4a3 3 0 010 6H9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="scParking">Parkering</span>
+      </button>
+      <button class="shortcut" onclick="goTo('dog')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1B4B5A" stroke-width="1.6"><path d="M4 10c0-3 2-5 4-5s3 2 3 2 1-2 3-2 4 2 4 5-2 4-2 6c0 2-2 3-5 3s-5-1-5-3c0-2-2-3-2-6z" stroke-linejoin="round"/></svg>
+        <span data-i18n="scDog">Hund</span>
+      </button>
+      <button class="shortcut" onclick="goTo('trash')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1B4B5A" stroke-width="1.6"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="scTrash">Affald</span>
+      </button>
+      <button class="shortcut" onclick="goTo('traffic')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1B4B5A" stroke-width="1.6"><rect x="8" y="2" width="8" height="14" rx="3"/><circle cx="12" cy="6" r="1" fill="#1B4B5A"/><circle cx="12" cy="10" r="1" fill="#1B4B5A"/><circle cx="12" cy="14" r="1" fill="#1B4B5A"/><path d="M4 22h16" stroke-linecap="round"/></svg>
+        <span data-i18n="scTraffic">Trafik</span>
+      </button>
+      <button class="shortcut" onclick="goTo('emergency')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#C97B4A" stroke-width="1.8"><path d="M12 3l9 16H3L12 3z" stroke-linejoin="round"/><path d="M12 10v4" stroke-linecap="round"/><circle cx="12" cy="17" r="0.8" fill="#C97B4A"/></svg>
+        <span data-i18n="scEmergency">Nødhjælp</span>
+      </button>
+      <button class="shortcut" onclick="goTo('nearby')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1B4B5A" stroke-width="1.6"><circle cx="12" cy="10" r="3"/><path d="M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z" stroke-linejoin="round"/></svg>
+        <span data-i18n="scNearby">Oplevelser</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================== MAP ===================== -->
+  <section class="page" data-page="map">
+    <button class="back-link" onclick="goTo('home')">← <span data-i18n="backHome">Forside</span></button>
+    <h2 class="section-heading" data-i18n="mapHeading">Kort over Hasnæs</h2>
+    <p class="lead" data-i18n="mapBody">Find vej til indkørsel, strandadgang, stier, parkering og udsigtspunkter.</p>
+    <div class="btn-row">
+      <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Hasn%C3%A6s%2C+Denmark" data-i18n="mapOpenGoogle">Åbn i Google Maps</a>
+      <a class="btn outline" target="_blank" rel="noopener" href="https://maps.apple.com/?q=Hasn%C3%A6s,Denmark" data-i18n="mapOpenApple">Åbn i Apple Maps</a>
+    </div>
+    <p class="placeholder-note" data-i18n="mapNote">Flere kortpunkter (stier, udsigtspunkter, parkering) tilføjes løbende.</p>
+  </section>
+
+  <!-- ===================== NATURE HUB ===================== -->
+  <section class="page" data-page="natureHub">
+    <button class="back-link" onclick="goTo('home')">← <span data-i18n="backHome">Forside</span></button>
+    <h2 class="section-heading" data-i18n="natureHubHeading">Natur og oplevelser</h2>
+    <p class="section-sub" data-i18n="natureHubSub">Vælg hvad du vil udforske</p>
+
+    <button class="card" onclick="goTo('beach')">
+      <span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="17" cy="7" r="3"/><path d="M2 18c3-2 5-2 8 0s5 2 8 0" stroke-linecap="round"/></svg></span>
+      <span><p class="card-title" data-i18n="scBeach">Strand</p><p class="card-desc" data-i18n="beachCardDesc">Adgang, hensyn og badning</p></span>
+    </button>
+    <button class="card" onclick="goTo('nature')">
+      <span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2C8 7 4 10 4 14a8 8 0 0016 0c0-4-4-7-8-12z"/></svg></span>
+      <span><p class="card-title" data-i18n="scNature">Natur</p><p class="card-desc" data-i18n="natureCardDesc">Landskab og dyreliv</p></span>
+    </button>
+    <button class="card" onclick="goTo('walks')">
+      <span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 21l3-7 2 2 2-4 3 9"/></svg></span>
+      <span><p class="card-title" data-i18n="scWalks">Gåture</p><p class="card-desc" data-i18n="walksCardDesc">Lokale ruter til fods</p></span>
+    </button>
+    <button class="card" onclick="goTo('cycling')">
+      <span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-9h4l3 6"/></svg></span>
+      <span><p class="card-title" data-i18n="scCycling">Cykling</p><p class="card-desc" data-i18n="cyclingCardDesc">Ruter på grusvejene</p></span>
+    </button>
+    <button class="card" onclick="goTo('nearby')">
+      <span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="10" r="3"/><path d="M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z"/></svg></span>
+      <span><p class="card-title" data-i18n="scNearby">Oplevelser i nærheden</p><p class="card-desc" data-i18n="nearbyCardDesc">Ebeltoft, Mols Bjerge m.m.</p></span>
+    </button>
+  </section>
+
+  <!-- ===================== NATURE ===================== -->
+  <section class="page" data-page="nature">
+    <button class="back-link" onclick="goTo('natureHub')">← <span data-i18n="backNature">Natur</span></button>
+    <h2 class="section-heading" data-i18n="natureHeading">Natur i Hasnæs</h2>
+    <p class="lead" data-i18n="natureBody">Landskabet byder på kyst, dyreliv og sjælden flora. Vis hensyn til naturen, hvor du end færdes.</p>
+    <p class="tagline" data-i18n="natureTagline">Tag kun billeder med hjem – efterlad kun fodspor.</p>
+  </section>
+
+  <!-- ===================== BEACH ===================== -->
+  <section class="page" data-page="beach">
+    <button class="back-link" onclick="goTo('natureHub')">← <span data-i18n="backNature">Natur</span></button>
+    <h2 class="section-heading" data-i18n="beachHeading">Stranden</h2>
+    <p class="lead" data-i18n="beachIntro">Adgang til stranden sker via de markerede stier.</p>
+    <ul class="info-list">
+      <li><span class="dot"></span><span data-i18n="beachAccess">Følg de anlagte stier for at skåne klitterne.</span></li>
+      <li><span class="dot"></span><span data-i18n="beachNature">Vis hensyn til fugleliv og plantevækst, særligt i yngletiden.</span></li>
+      <li><span class="dot"></span><span data-i18n="beachSwim">Badning sker på eget ansvar.</span></li>
+      <li><span class="dot"></span><span data-i18n="beachParking">Parkér kun på de anviste pladser.</span></li>
+      <li><span class="dot"></span><span data-i18n="beachTrash">Tag dit affald med dig hjem.</span></li>
+      <li><span class="dot"></span><span data-i18n="beachDog">Hold hunde i snor af hensyn til dyreliv og andre gæster.</span></li>
+    </ul>
+    <p class="placeholder-note" data-i18n="beachSourceNote">Officielle kilder og regler tilføjes her, når de er bekræftet.</p>
+  </section>
+
+  <!-- ===================== WALKS ===================== -->
+  <section class="page" data-page="walks">
+    <button class="back-link" onclick="goTo('natureHub')">← <span data-i18n="backNature">Natur</span></button>
+    <h2 class="section-heading" data-i18n="walksHeading">Gåture</h2>
+    <p class="lead" data-i18n="walksIntro">Flere lokale gåture tilføjes snart – kig forbi igen.</p>
+    <div class="walk-card">
+      <h3 data-i18n="walkExampleName">Kystruten</h3>
+      <div class="walk-meta">
+        <span data-i18n="walkExampleDistance">3,2 km</span>
+        <span data-i18n="walkExampleTime">45 min</span>
+        <span data-i18n="walkExampleDifficulty">Let</span>
+      </div>
+    </div>
+    <p class="placeholder-note" data-i18n="walksNote">Eksempel – erstattes med rigtige ruter, kort og billeder.</p>
+  </section>
+
+  <!-- ===================== CYCLING ===================== -->
+  <section class="page" data-page="cycling">
+    <button class="back-link" onclick="goTo('natureHub')">← <span data-i18n="backNature">Natur</span></button>
+    <h2 class="section-heading" data-i18n="cyclingHeading">Cykling</h2>
+    <p class="lead" data-i18n="cyclingIntro">Cykel gerne på grusvejene, men vis hensyn til gående. Flere ruter tilføjes snart.</p>
+  </section>
+
+  <!-- ===================== NEARBY ===================== -->
+  <section class="page" data-page="nearby">
+    <button class="back-link" onclick="goTo('natureHub')">← <span data-i18n="backNature">Natur</span></button>
+    <h2 class="section-heading" data-i18n="nearbyHeading">Oplevelser i nærheden</h2>
+    <p class="section-sub" data-i18n="nearbyIntro">Kort afstand til flere oplevelser på Djursland</p>
+
+    <div class="card"><span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg></span>
+      <span><p class="card-title" data-i18n="nearbyEbeltoftName">Ebeltoft</p><p class="card-desc" data-i18n="nearbyEbeltoftDesc">Hyggelig købstad med havn og gamle gader</p></span>
+    </div>
+    <div class="card"><span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 18l5-10 4 6 3-5 6 9H3z"/></svg></span>
+      <span><p class="card-title" data-i18n="nearbyMolsName">Nationalpark Mols Bjerge</p><p class="card-desc" data-i18n="nearbyMolsDesc">Bakket natur og vidtstrakte udsigter</p></span>
+    </div>
+    <div class="card"><span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="17" cy="7" r="3"/><path d="M2 18c3-2 5-2 8 0s5 2 8 0"/></svg></span>
+      <span><p class="card-title" data-i18n="nearbyBeachName">Strand og natur i nærheden</p><p class="card-desc" data-i18n="nearbyBeachDesc">Flere kyststrækninger inden for kort afstand</p></span>
+    </div>
+    <div class="card"><span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-9h4l3 6"/></svg></span>
+      <span><p class="card-title" data-i18n="nearbyCyclingName">Cykeloplevelser</p><p class="card-desc" data-i18n="nearbyCyclingDesc">Ruter langs kyst og landskab</p></span>
+    </div>
+  </section>
+
+  <!-- ===================== PRACTICAL HUB ===================== -->
+  <section class="page" data-page="practicalHub">
+    <button class="back-link" onclick="goTo('home')">← <span data-i18n="backHome">Forside</span></button>
+    <h2 class="section-heading" data-i18n="practicalHubHeading">Praktisk information</h2>
+    <p class="section-sub" data-i18n="practicalHubSub">Parkering, hund, affald, bål og trafik</p>
+
+    <button class="card" onclick="goTo('parking')">
+      <span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17V7h4a3 3 0 010 6H9"/></svg></span>
+      <span><p class="card-title" data-i18n="scParking">Parkering</p></span>
+    </button>
+    <button class="card" onclick="goTo('dog')">
+      <span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10c0-3 2-5 4-5s3 2 3 2 1-2 3-2 4 2 4 5-2 4-2 6c0 2-2 3-5 3s-5-1-5-3c0-2-2-3-2-6z"/></svg></span>
+      <span><p class="card-title" data-i18n="scDog">Hund</p></span>
+    </button>
+    <button class="card" onclick="goTo('trash')">
+      <span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></span>
+      <span><p class="card-title" data-i18n="scTrash">Affald</p></span>
+    </button>
+    <button class="card" onclick="goTo('fire')">
+      <span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2s5 6 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 2 1 1 0-2-1-3 0-5 1 2 2 2 2 2z"/></svg></span>
+      <span><p class="card-title" data-i18n="fireHeading">Bål, grill og brand</p></span>
+    </button>
+    <button class="card" onclick="goTo('traffic')">
+      <span class="icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="2" width="8" height="14" rx="3"/><path d="M4 22h16"/></svg></span>
+      <span><p class="card-title" data-i18n="scTraffic">Trafik</p></span>
+    </button>
+  </section>
+
+  <!-- ===================== PARKING ===================== -->
+  <section class="page" data-page="parking">
+    <button class="back-link" onclick="goTo('practicalHub')">← <span data-i18n="backPractical">Praktisk</span></button>
+    <h2 class="section-heading" data-i18n="parkingHeading">Parkering</h2>
+    <ul class="info-list">
+      <li><span class="dot"></span><span data-i18n="parkingCan">Parkér på de anviste pladser.</span></li>
+      <li><span class="dot"></span><span data-i18n="parkingCannot">Undgå parkering langs smalle grusveje og adgangsveje.</span></li>
+      <li><span class="dot"></span><span data-i18n="parkingNote">Hold altid adgangsveje fri for beboere og redningskøretøjer.</span></li>
+    </ul>
+  </section>
+
+  <!-- ===================== DOG ===================== -->
+  <section class="page" data-page="dog">
+    <button class="back-link" onclick="goTo('practicalHub')">← <span data-i18n="backPractical">Praktisk</span></button>
+    <h2 class="section-heading" data-i18n="dogHeading">Hund</h2>
+    <ul class="info-list">
+      <li><span class="dot"></span><span data-i18n="dogGeneral">Hunde er velkomne i Hasnæs – vis hensyn til natur og andre gæster.</span></li>
+      <li><span class="dot"></span><span data-i18n="dogLeash">Hold hunden i snor på stier og ved stranden.</span></li>
+      <li><span class="dot"></span><span data-i18n="dogBeach">Tjek lokale regler for hunde på stranden, som kan variere hen over året.</span></li>
+      <li><span class="dot"></span><span data-i18n="dogNature">Hold hunden tæt i naturområder af hensyn til dyrelivet.</span></li>
+      <li><span class="dot"></span><span data-i18n="dogSpecial">I yngletiden bedes du udvise ekstra hensyn.</span></li>
+    </ul>
+    <p class="placeholder-note" data-i18n="dogSourceNote">Officielt link til gældende regler tilføjes her.</p>
+  </section>
+
+  <!-- ===================== TRASH ===================== -->
+  <section class="page" data-page="trash">
+    <button class="back-link" onclick="goTo('practicalHub')">← <span data-i18n="backPractical">Praktisk</span></button>
+    <h2 class="section-heading" data-i18n="trashHeading">Affald</h2>
+    <p class="lead" data-i18n="trashBody">Tag dit affald med dig – der er ikke altid skraldespande undervejs. Det gælder også hundeposer og flasker.</p>
+  </section>
+
+  <!-- ===================== FIRE ===================== -->
+  <section class="page" data-page="fire">
+    <button class="back-link" onclick="goTo('practicalHub')">← <span data-i18n="backPractical">Praktisk</span></button>
+    <h2 class="section-heading" data-i18n="fireHeading">Bål, grill og brand</h2>
+    <p class="lead" data-i18n="fireBody">Følg altid de aktuelle regler og eventuelle afbrændingsforbud fra myndighederne. Vis stor forsigtighed ved åben ild.</p>
+    <p class="placeholder-note" data-i18n="fireSourceNote">Link til myndighedernes aktuelle regler tilføjes her.</p>
+  </section>
+
+  <!-- ===================== TRAFFIC ===================== -->
+  <section class="page" data-page="traffic">
+    <button class="back-link" onclick="goTo('practicalHub')">← <span data-i18n="backPractical">Praktisk</span></button>
+    <h2 class="section-heading" data-i18n="trafficHeading">Kør langsomt og vis hensyn</h2>
+    <div class="traffic-banner" style="margin:0 0 18px;">
+      <div class="traffic-speed">15<small data-i18n="speedUnit">km/t</small></div>
+      <div class="traffic-text" data-i18n="trafficSpeedLabel">Anbefalet hastighed</div>
+    </div>
+    <p class="lead" data-i18n="trafficBody">Hasnæs har private grusveje med mange gående, cyklister, børn, beboere og dyr. Tag det roligt, så alle kan færdes trygt.</p>
+  </section>
+
+  <!-- ===================== EMERGENCY ===================== -->
+  <section class="page" data-page="emergency">
+    <button class="back-link" onclick="goTo('home')">← <span data-i18n="backHome">Forside</span></button>
+    <h2 class="section-heading" data-i18n="emergencyHeading">Nødhjælp</h2>
+    <div class="emergency-box">
+      <div class="label" data-i18n="emergencyLabel">Akut nødsituation</div>
+      <a class="num" href="tel:112" aria-label="112">112</a>
+    </div>
+    <p class="lead" data-i18n="emergencyBody">Ved akut nødsituation – ring 112. Angiv om muligt din placering nedenfor.</p>
+    <button class="btn secondary" onclick="showLocation()" data-i18n="emergencyGpsButton">Vis min position</button>
+    <p id="gpsResult" class="placeholder-note" style="display:none;"></p>
+    <p class="placeholder-note" data-i18n="emergencyGpsNote">Kræver at du tillader placering i din browser.</p>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  Nordic Operations · Besøg Hasnæs
+</footer>
+
+<nav class="bottom-nav" id="bottomNav">
+  <button data-target="home" class="active" onclick="goTo('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+    <span data-i18n="navHome">Hjem</span>
+  </button>
+  <button data-target="map" onclick="goTo('map')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/></svg>
+    <span data-i18n="navMap">Kort</span>
+  </button>
+  <button data-target="natureHub" onclick="goTo('natureHub')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2C8 7 4 10 4 14a8 8 0 0016 0c0-4-4-7-8-12z"/></svg>
+    <span data-i18n="navNature">Natur</span>
+  </button>
+  <button data-target="practicalHub" onclick="goTo('practicalHub')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+    <span data-i18n="navPractical">Praktisk</span>
+  </button>
+  <button data-target="emergency" onclick="goTo('emergency')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 16H3L12 3z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="0.8" fill="currentColor"/></svg>
+    <span data-i18n="navHelp">Hjælp</span>
+  </button>
+</nav>
+
+<script src="content.js"></script>
+<script>
+// ---------- Language handling ----------
+const LANGS = [
+  {code:'da', flag:'🇩🇰', label:'Dansk'},
+  {code:'en', flag:'🇬🇧', label:'English'},
+  {code:'de', flag:'🇩🇪', label:'Deutsch'},
+  {code:'nl', flag:'🇳🇱', label:'Nederlands'},
+  {code:'no', flag:'🇳🇴', label:'Norsk'},
+  {code:'sv', flag:'🇸🇪', label:'Svenska'}
+];
+
+function detectLang(){
+  let saved; try { saved = localStorage.getItem('hasnaes_lang'); } catch(e) {}
+  if(saved && CONTENT[saved]) return saved;
+  const nav = (navigator.language || 'da').slice(0,2).toLowerCase();
+  return CONTENT[nav] ? nav : 'da';
+}
+
+let currentLang = detectLang();
+
+function renderLangRow(){
+  const row = document.getElementById('langRow');
+  row.innerHTML = '';
+  LANGS.forEach(l=>{
+    const b = document.createElement('button');
+    b.className = 'lang-btn' + (l.code===currentLang ? ' active':'');
+    b.textContent = l.flag + " " + l.code.toUpperCase();
+    b.setAttribute("aria-pressed", String(l.code===currentLang));
+    b.setAttribute('aria-label', l.label);
+    b.onclick = ()=>setLang(l.code);
+    row.appendChild(b);
+  });
+}
+
+function setLang(code){
+  currentLang = code;
+  try { localStorage.setItem('hasnaes_lang', code); } catch(e) {}
+  document.documentElement.lang = code;
+  applyContent();
+  renderLangRow();
+}
+
+function applyContent(){
+  const dict = CONTENT[currentLang] || CONTENT.da;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(dict[key] !== undefined){
+      el.textContent = dict[key];
+    }
+  });
+}
+
+// ---------- SPA navigation ----------
+function goTo(page, push=true){
+  if(!Array.from(document.querySelectorAll(".page")).some(p=>p.dataset.page===page)) page="home";
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const target = document.querySelector(`.page[data-page="${page}"]`);
+  if(target) target.classList.add('active');
+  window.scrollTo({top:0, behavior:'instant'});
+  const navMap = {home:'home', map:'map', natureHub:'natureHub', nature:'natureHub', beach:'natureHub',
+    walks:'natureHub', cycling:'natureHub', nearby:'natureHub', practicalHub:'practicalHub',
+    parking:'practicalHub', dog:'practicalHub', trash:'practicalHub', fire:'practicalHub',
+    traffic:'practicalHub', emergency:'emergency'};
+  document.querySelectorAll('#bottomNav button').forEach(b=>{
+    b.classList.toggle('active', b.getAttribute('data-target') === navMap[page]);
+  });
+  if(push && location.hash !== '#'+page) history.pushState(null,'', '#'+page);
+  else if(!push && location.hash !== '#'+page) history.replaceState(null,'', '#'+page);
+}
+
+function showLocation(){
+  const el = document.getElementById('gpsResult');
+  el.style.display = 'block';
+  if(!navigator.geolocation){
+    el.textContent = 'GPS ikke understøttet i denne browser.';
+    return;
+  }
+  el.textContent = '...';
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      const {latitude, longitude} = pos.coords;
+      el.innerHTML = `${latitude.toFixed(5)}, ${longitude.toFixed(5)} — <a href="https://www.google.com/maps?q=${latitude},${longitude}" target="_blank" rel="noopener">Google Maps</a>`;
+    },
+    err=>{ el.textContent = 'Kunne ikke hente position: ' + err.message; }
+  );
+}
+
+// ---------- Init ----------
+document.documentElement.lang = currentLang;
+renderLangRow();
+applyContent();
+goTo(location.hash.slice(1) || 'home', false);
+window.addEventListener('popstate',()=>goTo(location.hash.slice(1)||'home',false));
+window.addEventListener('hashchange',()=>goTo(location.hash.slice(1)||'home',false));
+
+// ---------- Service worker ----------
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
